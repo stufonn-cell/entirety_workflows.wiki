@@ -1,4 +1,4 @@
-## 📌 Documentation Scope
+## Documentation Scope
 
 This Wiki documents **only selected automations** that meet one or more of the following criteria:
 
@@ -9,25 +9,25 @@ Simple or self-explanatory flows are intentionally excluded from this documentat
 
 ---
 
-## 🧠 Code Module Documentation Standards
+## Code Module Documentation Standards
 
 For automations that include **Python or JavaScript code modules**, the documentation must clearly describe:
 
-### 🔹 Module Overview
+### - Module Overview
 - Purpose of the module within the flow
 - Platform where it runs (n8n or Make)
 
-### 🔹 Inputs
+### - Inputs
 - All input parameters received by the module
 - Expected data types and formats
 - Source of each input (previous node, webhook, API, etc.)
 
-### 🔹 Outputs
+### - Outputs
 - Returned values or objects
 - Data structure and format
 - How the output is consumed by downstream modules
 
-### 🔹 Internal Logic
+### - Internal Logic
 Each function inside the module must be documented, including:
 - Function name
 - Responsibility and business logic
@@ -37,7 +37,7 @@ Each function inside the module must be documented, including:
 
 ---
 
-## 🔄 Complex Flow Documentation
+## Complex Flow Documentation
 
 For flows with **high complexity per module or block**, documentation must include:
 
