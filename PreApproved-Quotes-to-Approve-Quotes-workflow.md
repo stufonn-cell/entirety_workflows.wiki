@@ -10,7 +10,7 @@ This n8n workflow automates the act of moving boards from PreApproved Quotes to 
 
 ### 1. **Edit Fields**
 - **Type**: Set Node
-- **Purpose**: Maps Monday.com column IDs to standardized field names
+- **Purpose**: Maps Monday.com columns and board to standardized field names
 - **Mappings**:
   - `preapproved_to_approved_id`: The pulseId
   - `approved_board`: Approved board, which is the one we are aiming for
