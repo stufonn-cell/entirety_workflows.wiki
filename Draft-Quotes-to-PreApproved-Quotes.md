@@ -1,7 +1,7 @@
 # Draft Quotes to PreApproved Quotes WorkFLOW
 ## Overview
 
-This n8n workflow automates the act of moving boards from Draft Quotes to PreApproved Quote. Checking some specific columns to validate the information of each one.
+This n8n workflow automates the act of moving boards from Draft Quotes to PreApprove Quotes. Checking some specific columns to validate the information of each one.
 
 ## Workflow Architecture
 
@@ -13,7 +13,7 @@ This n8n workflow automates the act of moving boards from Draft Quotes to PreApp
 - **Purpose**: Maps Monday.com column IDs to standardized field names
 - **Mappings**:
   - `draft_to_preapproved_id`: The pulseId
-  - `variable_preapproved_board`: PreApproved board, which is the one we are aiming for
+  - `variable_preapproved_board`: Approved board, which is the one we are aiming for
   - `preapproved_group_id`: The group board we are aiming for
 
 
@@ -30,49 +30,60 @@ This n8n workflow automates the act of moving boards from Draft Quotes to PreApp
  ```python
     import json
 
+    # Get the data from the previous node (GraphQL query result)
     data = _('get_query_items').first().json
     input_data = _input.first().json
 
+    # Extract the first item and its columns
     item = data["data"]["items"][0]
     columns = {c["id"]: c for c in item["column_values"]}
 
     def get_value(col_id):
+        """
+        Extracts the value or text for a given column ID.
+        Handles different column types (NumbersValue, StatusValue, etc.).
+        """
         col = columns.get(col_id)
         if not col:
             return None
-        if col.get("__typename") == "NumbersValue":
+        t = col.get("__typename")
+        if t == "NumbersValue":
             return col.get("text")
+        if t == "StatusValue":
+            return col.get("value")
         v = col.get("value")
         if v is None:
             return col.get("text")
         return v
 
-
-
+    # Map required fields to their extracted values
     fields = {
-        "Type": get_value("status_1"),
-        "Customer": get_value("connect_boards"),
-        "Quote Billing Method": get_value("status_11"),
-        "Opportunity": get_value("board_relation"),
-        "Requested Date": get_value("date1"),
-        "Expiration Date": get_value("date2"),
-        "Family": get_value("check"),
-        "Renewal": get_value("boolean"),
-        #"Technical Support": get_value("check4"),
-        "Tier 1 Involvement": get_value("check1"),
-        "Pricing Model": get_value("status_114"),
-        "Type of Device": get_value("label0"),
-        "Customer Request": get_value("customer_request4"),
-        "Scope of Work": get_value("long_text36"),
-        "Gap Analysis": get_value("gap_analysis"),
-        "Technical Analysis": get_value("text"),
-        "Number of Devices": get_value("numbers9"),
-        "Number of Countries": get_value("numbers5"),
-        "Number of Regions": get_value("numbers57")
+    "Type": get_value("status_1"),
+    "Customer": get_value("connect_boards"),
+    "Quote Billing Method": get_value("status_11"),
+    "Opportunity": get_value("board_relation"),
+    "Requested Date": get_value("date1"),
+    "Expiration Date": get_value("date2"),
+    "Family": get_value("check"),
+    "Renewal": get_value("boolean"),
+    #"Technical Support": get_value("check4"),
+    "Tier 1 Involvement": get_value("check1"),
+    "Pricing Model": get_value("status_114"),
+    "Type of Device": get_value("label0"),
+    "Customer Request": get_value("customer_request4"),
+    "Scope of Work": get_value("long_text36"),
+    "Gap Analysis": get_value("gap_analysis"),
+    "Technical Analysis": get_value("text"),
+    "Number of Devices": get_value("numbers9"),
+    "Number of Countries": get_value("numbers5"),
+    "Number of Regions": get_value("numbers57")
     }
 
-
     def is_invalid(v):
+        """
+        Checks if a value is invalid (None, empty, or a string representing null).
+        Handles nested structures and tries to parse JSON strings.
+        """
         if v is None:
             return True
 
@@ -87,21 +98,27 @@ This n8n workflow automates the act of moving boards from Draft Quotes to PreApp
             except:
                 return False
 
+        if isinstance(v, dict):
+            # Check for specific keys that indicate valid data
+            if "index" in v:
+                return False
+            if "date" in v:
+                return not v.get("date")
+            if "personsAndTeams" in v:
+                return not v.get("personsAndTeams")
+            if "text" in v:
+                return v.get("text") in ("", None)
+            return True
+
         if isinstance(v, list):
             if len(v) == 0:
                 return True
-            return any(is_invalid(i) for i in v)
-
-        if isinstance(v, dict):
-            return any(is_invalid(i) for i in v.values())
-
-        if v.__class__.__name__.lower() in ("jsonnull", "null"):
-            return True
+            return all(is_invalid(i) for i in v)
 
         return False
 
-
     # MAIN VALIDATION
+    # Iterate over all fields and check if any are invalid
     for k, v in fields.items():
         if is_invalid(v):
             return [{
@@ -112,16 +129,16 @@ This n8n workflow automates the act of moving boards from Draft Quotes to PreApp
                 }
             }]
 
+    # If all fields are valid, return success
     return [{
         "json": {
             "success": True,
             "message": "All required fields are filled."
         }
     }]
-
 ```
 
-### 2. **Put "Null" in Approved Sent**
+### 2. **Put "Null" in Request**
 - **Type**: Python Code Node
 - **Purpose**: Given an error, change Request column value to 'Null' value
 
