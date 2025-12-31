@@ -10,7 +10,7 @@ This n8n workflow automates the act of moving boards from Draft Quotes to PreApp
 
 ### 1. **Edit Fields**
 - **Type**: Set Node
-- **Purpose**: Maps Monday.com column IDs to standardized field names
+- **Purpose**: Maps Monday columns and boards IDs to standardized field names
 - **Mappings**:
   - `draft_to_preapproved_id`: The pulseId
   - `variable_preapproved_board`: Approved board, which is the one we are aiming for
