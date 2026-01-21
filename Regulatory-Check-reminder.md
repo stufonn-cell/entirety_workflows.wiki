@@ -264,10 +264,3 @@ for item in boards_items:
 # Return output wrapped in JSON structure
 return [{ "json": item } for item in output]
 ```
-
-### Additional Nodes (Assumed)
-- **Schedule Trigger**: Triggers the workflow at regular intervals (e.g., daily).
-- **Monday.com Query (Board Data)**: Queries Monday.com for board items, including columns like 'person' and 'date__1'.
-- **Monday.com Query (User Data)**: Queries Monday.com for user information.
-- **Filter/Condition**: Checks if `next_regulatory_check_date` is before the current date.
-- **Send Email**: Sends notification emails to `person_email` for outdated checks, including item details.
